@@ -1,245 +1,555 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Market Go - Comunidad y Canales de WhatsApp</title>
-    <!-- Google Fonts para un estilo elegante -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <!-- FontAwesome para iconos -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --bg-color: #0b1329;
-            --card-bg: rgba(18, 27, 51, 0.85);
-            --gold: #d4af37;
-            --gold-light: #f3e5ab;
-            --gold-dark: #aa8c2c;
-            --text-main: #ffffff;
-            --text-muted: #a0aec0;
-            --whatsapp-green: #25d366;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XMJ Frutería & Verdulería — Sistema POS y Facturación Web</title>
+  <style>
+    :root {
+      --navy-950: #060E1A;
+      --navy-900: #0B192C;
+      --navy-800: #132847;
+      --gold-400: #F3D06B;
+      --gold-500: #D4AF37;
+      --text-main: #0B192C;
+      --text-muted: #475D7A;
+      --glass-bg: rgba(255, 255, 255, 0.76);
+      --glass-card: rgba(255, 255, 255, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.94);
+      --glass-shadow: 0 12px 32px rgba(11, 25, 44, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        body {
-            background-color: var(--bg-color);
-            background-image: radial-gradient(circle at 50% 20%, #1a2a5a 0%, var(--bg-color) 70%);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            padding: 20px;
-        }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      background: linear-gradient(145deg, #F9FCFF 0%, #EEF6FF 48%, #E2EFFD 100%);
+      position: relative;
+      overflow-x: hidden;
+    }
 
-        .container {
-            width: 100%;
-            max-width: 480px;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            padding: 20px 0;
-        }
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.6;
+    }
+    .orb-1 {
+      width: 420px; height: 420px; top: 70px; left: -90px;
+      background: radial-gradient(circle, rgba(147, 197, 253, 0.55) 0%, rgba(191, 219, 254, 0) 70%);
+    }
+    .orb-2 {
+      width: 460px; height: 460px; bottom: -80px; right: -80px;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.24) 0%, rgba(243, 208, 107, 0) 70%);
+    }
 
-        /* Estilos del Logo / Encabezado */
-        .logo-container {
-            margin-bottom: 20px;
-            animation: fadeInDown 1s ease-in-out;
-        }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 60%, var(--navy-800) 100%);
+      border-bottom: 1.5px solid rgba(212, 175, 55, 0.48);
+      box-shadow: 0 8px 28px rgba(6, 14, 26, 0.22);
+      color: #FFFFFF;
+      padding: 10px 18px;
+    }
+    .topbar-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-box { display: flex; align-items: center; gap: 11px; }
+    .brand-badge {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold-400) 0%, var(--gold-500) 100%);
+      color: var(--navy-950); font-weight: 900; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-title { font-size: 16px; font-weight: 800; color: #FFFFFF; }
+    .brand-title span { color: var(--gold-400); }
+    .brand-sub { font-size: 11px; color: #CBD5E1; }
 
-        .logo-icon {
-            font-size: 60px;
-            color: var(--gold);
-            margin-bottom: 10px;
-            text-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
-        }
+    .nav-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .nav-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #E2E8F0;
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; }
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--gold-400) 0%, var(--gold-500) 100%);
+      color: var(--navy-950);
+      border-color: var(--gold-400);
+      font-weight: 800;
+    }
+    .cloud-pill {
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-400);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cloud-dot { width: 8px; height: 8px; border-radius: 50%; background: #94A3B8; }
+    .cloud-dot.online { background: #22C55E; box-shadow: 0 0 8px #22C55E; }
 
-        h1 {
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--gold);
-            letter-spacing: 1px;
-            margin-bottom: 5px;
-            text-transform: uppercase;
-        }
+    .main-wrap {
+      position: relative;
+      z-index: 10;
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 14px 16px 34px;
+    }
 
-        .tagline {
-            font-size: 14px;
-            color: var(--text-muted);
-            margin-bottom: 30px;
-            letter-spacing: 0.5px;
-        }
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 18px;
+      box-shadow: var(--glass-shadow);
+    }
 
-        /* Tarjetas de Enlaces */
-        .links-section {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            animation: fadeInUp 1s ease-in-out;
-        }
+    .pos-layout {
+      display: grid;
+      grid-template-columns: 1fr 395px;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1060px) { .pos-layout { grid-template-columns: 1fr; } }
 
-        .btn-link {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--card-bg);
-            border: 2px solid var(--gold);
-            border-radius: 12px;
-            padding: 16px 20px;
-            color: var(--text-main);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 16px;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-            position: relative;
-            overflow: hidden;
-        }
+    .catalog-header { padding: 12px 14px; margin-bottom: 10px; }
+    .toolbar-row {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      align-items: center; justify-content: space-between; margin-bottom: 10px;
+    }
+    .search-input, .glass-input, .glass-select {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(11, 25, 44, 0.15);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      color: var(--navy-900);
+      outline: none;
+    }
+    .search-input:focus, .glass-input:focus, .glass-select:focus {
+      border-color: var(--gold-500);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+      background: #FFFFFF;
+    }
+    .search-input { flex: 1; min-width: 200px; }
 
-        .btn-link:hover {
-            background: linear-gradient(135deg, #1e3066, #121b33);
-            border-color: var(--gold-light);
-            transform: translateY(-3px);
-            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
-        }
+    .action-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn {
+      border: 1px solid rgba(11, 25, 44, 0.15);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--navy-900);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn:hover { background: #FFFFFF; border-color: var(--gold-500); }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-400) 0%, var(--gold-500) 100%);
+      color: var(--navy-950);
+      border-color: var(--gold-500);
+    }
+    .btn-navy {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+      color: #FFFFFF;
+      border-color: var(--navy-900);
+    }
+    .btn-active-edit { background: #FEF3C7; border-color: #D97706; color: #92400E; }
+    .btn-danger { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
 
-        .btn-link i.left-icon {
-            font-size: 24px;
-            color: var(--whatsapp-green);
-            margin-right: 15px;
-        }
+    .cat-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .cat-pill {
+      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid rgba(11, 25, 44, 0.12); background: rgba(255, 255, 255, 0.75);
+      color: var(--text-muted); cursor: pointer;
+    }
+    .cat-pill.active { background: var(--navy-900); color: var(--gold-400); border-color: var(--navy-900); }
+    .count-badge { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
 
-        .btn-content {
-            display: flex;
-            align-items: center;
-            flex: 1;
-            text-align: left;
-        }
+    .pos-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+    }
+    @media (max-width: 1220px) { .pos-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    @media (max-width: 820px) { .pos-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .pos-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-        .btn-text h3 {
-            font-size: 16px;
-            color: var(--text-main);
-            margin-bottom: 2px;
-        }
+    .prod-card {
+      position: relative;
+      background: var(--glass-card);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 11px;
+      padding: 7px;
+      min-height: 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(11, 25, 44, 0.05);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .prod-card:hover { transform: translateY(-2px); border-color: var(--gold-500); background: #FFFFFF; }
+    .prod-card.edit-highlight { border: 1.5px dashed #D97706; background: #FFFBEB; }
+    .prod-name {
+      font-size: 11.5px; font-weight: 700; color: var(--navy-900);
+      line-height: 1.18; padding-right: 16px; word-break: break-word;
+    }
+    .prod-meta { display: flex; align-items: baseline; justify-content: space-between; margin-top: 4px; gap: 2px; }
+    .prod-price { font-size: 11.5px; font-weight: 800; color: #8A690E; }
+    .prod-unit {
+      font-size: 9.5px; font-weight: 700; color: var(--text-muted);
+      background: rgba(11, 25, 44, 0.06); padding: 1px 4px; border-radius: 4px;
+    }
+    .card-edit-mini {
+      position: absolute; top: 4px; right: 4px; width: 18px; height: 18px;
+      border-radius: 5px; border: 1px solid rgba(11, 25, 44, 0.12);
+      background: rgba(255, 255, 255, 0.92); color: var(--navy-900);
+      font-size: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .card-edit-mini:hover { background: var(--gold-400); }
 
-        .btn-text p {
-            font-size: 12px;
-            color: var(--text-muted);
-            font-weight: 300;
-        }
+    .invoice-panel { padding: 14px; position: sticky; top: 72px; }
+    .panel-title {
+      font-size: 14.5px; font-weight: 800; color: var(--navy-900);
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 9px; border-bottom: 1px solid rgba(11, 25, 44, 0.1); margin-bottom: 10px;
+    }
+    .inv-num {
+      font-size: 11.5px; background: var(--navy-900); color: var(--gold-400);
+      padding: 3px 8px; border-radius: 7px; font-weight: 700;
+    }
+    .client-box { display: grid; grid-template-columns: 1fr 125px; gap: 6px; margin-bottom: 8px; }
+    .loyalty-banner {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-800) 100%);
+      color: #FFFFFF; border: 1px solid var(--gold-500); border-radius: 11px;
+      padding: 8px 10px; margin-bottom: 9px; font-size: 11.5px;
+    }
+    .loyalty-banner-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .loyalty-pts { color: var(--gold-400); font-weight: 800; font-size: 12.5px; }
+    .redeem-row { display: flex; gap: 6px; align-items: center; }
+    .redeem-row input {
+      width: 78px; padding: 4px 7px; border-radius: 7px;
+      border: 1px solid var(--gold-500); background: #FFFFFF; color: var(--navy-900);
+      font-weight: 700; font-size: 12px;
+    }
 
-        .btn-link i.right-arrow {
-            color: var(--gold);
-            font-size: 14px;
-            transition: transform 0.3s ease;
-        }
+    .cart-list {
+      max-height: 255px; overflow-y: auto; display: flex; flex-direction: column;
+      gap: 6px; margin-bottom: 10px;
+    }
+    .cart-empty {
+      text-align: center; padding: 22px 10px; font-size: 12.5px; color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.6); border-radius: 12px;
+      border: 1px dashed rgba(11, 25, 44, 0.16);
+    }
+    .cart-item {
+      background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(11, 25, 44, 0.09);
+      border-radius: 10px; padding: 7px 9px; display: flex; align-items: center;
+      justify-content: space-between; gap: 6px;
+    }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-name { font-size: 12px; font-weight: 700; color: var(--navy-900); }
+    .cart-item-sub { font-size: 11px; color: var(--text-muted); }
+    .cart-item-actions { display: flex; align-items: center; gap: 5px; }
+    .cart-item-total { font-size: 12.5px; font-weight: 800; color: var(--navy-900); }
+    .mini-del {
+      border: none; background: #FEE2E2; color: #B91C1C; width: 22px; height: 22px;
+      border-radius: 6px; font-weight: 800; cursor: pointer; font-size: 11px;
+    }
 
-        .btn-link:hover i.right-arrow {
-            transform: translateX(5px);
-        }
+    .extra-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .field-label { display: block; font-size: 10.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 2px; }
 
-        /* Sección Informativa / Destacados */
-        .info-card {
-            width: 100%;
-            background: rgba(212, 175, 55, 0.05);
-            border: 1px dashed var(--gold);
-            border-radius: 10px;
-            padding: 15px;
-            margin-top: 25px;
-            font-size: 13px;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
+    .totals-box {
+      background: rgba(255, 255, 255, 0.82); border: 1px solid rgba(11, 25, 44, 0.1);
+      border-radius: 12px; padding: 9px 11px; margin-bottom: 9px; font-size: 12.5px;
+    }
+    .tot-line { display: flex; justify-content: space-between; margin-bottom: 4px; color: var(--text-muted); }
+    .tot-line.grand {
+      margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(11, 25, 44, 0.16);
+      font-size: 16px; font-weight: 900; color: var(--navy-900);
+    }
+    .tot-line.points-earn { font-size: 11.5px; font-weight: 700; color: #8A690E; margin-bottom: 0; }
 
-        .info-card strong {
-            color: var(--gold);
-        }
+    .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 9px; }
+    .change-box {
+      grid-column: span 2; display: flex; justify-content: space-between; align-items: center;
+      background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46;
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 800;
+    }
+    .checkout-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .checkout-btns .full-btn { grid-column: span 2; padding: 10px; font-size: 13.5px; }
 
-        /* Pie de página */
-        footer {
-            margin-top: 30px;
-            font-size: 12px;
-            color: var(--text-muted);
-            text-align: center;
-        }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+    .section-card { padding: 16px; margin-bottom: 14px; }
+    .stats-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 760px) { .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.88); border: 1px solid #FFFFFF;
+      border-radius: 14px; padding: 12px;
+    }
+    .stat-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .stat-val { font-size: 19px; font-weight: 900; color: var(--navy-900); margin-top: 3px; }
 
-        footer span {
-            color: var(--gold);
-            font-weight: 600;
-        }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      text-align: left; padding: 9px 10px; background: rgba(11, 25, 44, 0.06);
+      color: var(--navy-900); font-weight: 800; border-bottom: 1px solid rgba(11, 25, 44, 0.12);
+    }
+    td { padding: 9px 10px; border-bottom: 1px solid rgba(11, 25, 44, 0.07); }
 
-        /* Animaciones sencillas */
-        @keyframes fadeInDown {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+    .clients-layout { display: grid; grid-template-columns: 340px 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 920px) { .clients-layout { grid-template-columns: 1fr; } }
+    .client-card {
+      background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(11, 25, 44, 0.1);
+      border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    }
+    .client-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .points-pill {
+      background: var(--navy-900); color: var(--gold-400); border: 1px solid var(--gold-500);
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    }
+    .client-metrics {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+      background: rgba(238, 246, 255, 0.8); border-radius: 10px; padding: 7px 9px;
+      margin-bottom: 9px; font-size: 11.5px;
+    }
+    .client-history-drawer { margin-top: 9px; padding-top: 9px; border-top: 1px dashed rgba(11, 25, 44, 0.15); font-size: 12px; }
+    .hist-entry {
+      background: #FFFFFF; border: 1px solid rgba(11, 25, 44, 0.08); border-radius: 8px;
+      padding: 7px 9px; margin-bottom: 5px; display: flex; justify-content: space-between; gap: 8px;
+    }
 
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80; background: rgba(6, 14, 26, 0.55);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 440px; background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid #FFFFFF; border-radius: 20px; padding: 18px;
+      box-shadow: 0 24px 50px rgba(6, 14, 26, 0.28);
+    }
+    .modal-box.wide { max-width: 640px; max-height: 90vh; overflow-y: auto; }
+    .modal-title { font-size: 16px; font-weight: 900; color: var(--navy-900); margin-bottom: 4px; }
+    .modal-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+    .quick-qty-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+    .big-qty-input {
+      width: 100%; font-size: 24px; font-weight: 900; text-align: center;
+      padding: 10px; border-radius: 12px; border: 2px solid var(--gold-500);
+      color: var(--navy-900); background: #FFFFFF;
+    }
+    .modal-subtotal { text-align: center; font-size: 15px; font-weight: 800; color: #8A690E; margin: 8px 0 12px; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .code-area {
+      width: 100%; height: 145px; font-family: monospace; font-size: 11px;
+      padding: 9px; border-radius: 10px; background: #0B192C; color: #F8FAFC;
+    }
+
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; z-index: 100;
+      background: var(--navy-900); color: #FFFFFF; border: 1px solid var(--gold-500);
+      padding: 10px 16px; border-radius: 12px; font-size: 12.5px; font-weight: 700;
+      opacity: 0; transform: translateY(12px); pointer-events: none; transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    #printReceiptArea { display: none; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #printReceiptArea, #printReceiptArea * { visibility: visible !important; }
+      #printReceiptArea {
+        display: block !important; position: fixed; left: 0; top: 0;
+        width: 76mm; padding: 4mm; background: #FFFFFF; color: #000000;
+        font-family: "Courier New", Courier, monospace; font-size: 12px;
+      }
+    }
+  </style>
 </head>
 <body>
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
 
-    <div class="container">
-        <!-- Logo y Encabezado -->
-        <div class="logo-container">
-            <div class="logo-icon">
-                <i class="fa-solid fa-tags"></i>
-            </div>
-            <h1>Market Go</h1>
-            <p class="tagline">Lo que necesitas al mejor precio[cite: 2, 7]</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-box">
+        <div class="brand-badge">XMJ</div>
+        <div>
+          <div class="brand-title">XMJ <span>Frutería & Verdulería</span></div>
+          <div class="brand-sub">San Isidro, Calle Loría, Alajuela • Tel/SINPE: 7086-1827</div>
         </div>
+      </div>
 
-        <!-- Seccion de Enlaces a WhatsApp -->
-        <div class="links-section">
-            <!-- Enlace 1: WhatsApp Directo -->
-            <a href="https://wa.me/50670861827" target="_blank" class="btn-link">
-                <div class="btn-content">
-                    <i class="fa-brands fa-whatsapp left-icon"></i>
-                    <div class="btn-text">
-                        <h3>WhatsApp Directo</h3>
-                        <p>Escríbenos directamente para consultas y pedidos</p>
-                    </div>
-                </div>
-                <i class="fa-solid fa-chevron-right right-arrow"></i>
-            </a>
-
-            <!-- Enlace 2: Canal de WhatsApp -->
-            <a href="https://chat.whatsapp.com/K9PPmTk0cdEEOptvonKS7J" target="_blank" class="btn-link">
-                <div class="btn-content">
-                    <i class="fa-brands fa-whatsapp left-icon"></i>
-                    <div class="btn-text">
-                        <h3>Canal Oficial</h3>
-                        <p>Entérate de ofertas y novedades al instante</p>
-                    </div>
-                </div>
-                <i class="fa-solid fa-chevron-right right-arrow"></i>
-            </a>
-        </div>
-
-        <!-- Tarjeta informativa adicional -->
-        <div class="info-card">
-            <i class="fa-solid fa-circle-info" style="color: var(--gold);"></i> 
-            <strong>¡Envíos a todo el país![cite: 2]</strong> Suscríbete a nuestros canales para no perderte ninguna novedad de nuestro catálogo y ofertas por tiempo limitado.
-        </div>
+      <nav class="nav-tabs">
+        <button type="button" class="nav-btn active" data-tab="pos">Facturar (POS)</button>
+        <button type="button" class="nav-btn" data-tab="history">Historial / Caja</button>
+        <button type="button" class="nav-btn" data-tab="catalog">Catálogo</button>
+        <button type="button" class="nav-btn" data-tab="clients">Clientes & Puntos</button>
+        <button type="button" class="cloud-pill" id="btnOpenCloud">
+          <span class="cloud-dot" id="cloudStatusDot"></span>
+          <span id="cloudStatusText">Nube / Web</span>
+        </button>
+      </nav>
     </div>
+  </header>
 
-    <!-- Pie de página -->
-    <footer>
-        <p>&copy; 2026 <span>Market Go</span>. Todos los derechos reservados.</p>
-    </footer>
+  <main class="main-wrap">
+    <section id="tab-pos" class="tab-section active">
+      <div class="pos-layout">
+        <div>
+          <div class="glass-panel catalog-header">
+            <div class="toolbar-row">
+              <input type="text" id="posSearch" class="search-input" placeholder="Buscar producto en el catálogo (A-Z)..." />
+              <div class="action-group">
+                <button type="button" class="btn btn-gold" id="btnQuickNewProd">+ Nuevo Producto</button>
+                <button type="button" class="btn" id="btnToggleQuickEdit">✏️ Editar Catálogo</button>
+                <button type="button" class="btn" id="btnOpenManualItem">+ Ítem Manual</button>
+              </div>
+            </div>
+            <div class="cat-bar">
+              <div class="cat-pills" id="posCatPills">
+                <button type="button" class="cat-pill active" data-cat="Todos">Todos</button>
+                <button type="button" class="cat-pill" data-cat="Frutas">Frutas</button>
+                <button type="button" class="cat-pill" data-cat="Verduras">Verduras</button>
+                <button type="button" class="cat-pill" data-cat="Hortalizas">Hortalizas</button>
+                <button type="button" class="cat-pill" data-cat="Hierbas">Hierbas</button>
+                <button type="button" class="cat-pill" data-cat="Combos">Combos</button>
+              </div>
+              <span class="count-badge" id="posCountLabel">0 productos</span>
+            </div>
+          </div>
+          <div class="pos-grid" id="posGrid"></div>
+        </div>
 
-</body>
-</html>
+        <aside class="glass-panel invoice-panel">
+          <div class="panel-title">
+            <span>Factura Actual</span>
+            <span class="inv-num" id="invoiceNumberLabel">#0001</span>
+          </div>
+
+          <div class="client-box">
+            <input type="text" id="invClientName" class="glass-input" list="clientsDatalist" placeholder="Nombre del cliente (opcional)" />
+            <input type="text" id="invClientPhone" class="glass-input" placeholder="WhatsApp" />
+            <datalist id="clientsDatalist"></datalist>
+          </div>
+
+          <div id="posLoyaltyBanner" class="loyalty-banner" style="display:none;">
+            <div class="loyalty-banner-top">
+              <span id="posLoyaltyName">Cliente Frecuente</span>
+              <span class="loyalty-pts" id="posLoyaltyAvailable">0 pts (₡0)</span>
+            </div>
+            <div class="redeem-row">
+              <span style="font-size:11px;color:#CBD5E1;">Canjear pts:</span>
+              <input type="number" id="posRedeemPointsInput" min="0" step="1" value="0" />
+              <button type="button" class="btn btn-gold" style="padding:4px 8px;font-size:11px;" id="btnApplyMaxPoints">Usar Máx</button>
+            </div>
+          </div>
+
+          <div class="cart-list" id="cartList">
+            <div class="cart-empty">Selecciona un producto del catálogo para ingresar su peso (kg) o unidades.</div>
+          </div>
+
+          <div class="extra-grid">
+            <div>
+              <label class="field-label">Envío a Domicilio (₡)</label>
+              <input type="number" id="invDeliveryFee" class="glass-input" style="width:100%;" min="0" step="100" value="0" />
+            </div>
+            <div>
+              <label class="field-label">Descuento Extra (₡)</label>
+              <input type="number" id="invDiscountFee" class="glass-input" style="width:100%;" min="0" step="50" value="0" />
+            </div>
+          </div>
+
+          <div class="totals-box">
+            <div class="tot-line"><span>Subtotal productos:</span><strong id="lblSubtotal">₡0</strong></div>
+            <div class="tot-line"><span>Envío:</span><span id="lblDelivery">₡0</span></div>
+            <div class="tot-line" id="rowPointsDiscount" style="display:none;color:#047857;">
+              <span>Canje de puntos (<span id="lblRedeemedPtsCount">0</span> pts):</span>
+              <strong id="lblPointsDiscount">-₡0</strong>
+            </div>
+            <div class="tot-line" id="rowExtraDiscount" style="display:none;color:#B45309;">
+              <span>Descuento manual:</span>
+              <span id="lblExtraDiscount">-₡0</span>
+            </div>
+            <div class="tot-line grand"><span>TOTAL:</span><span id="lblGrandTotal">₡0</span></div>
+            <div class="tot-line points-earn">
+              <span>Puntos que gana esta compra (₡25 = 1 pt):</span>
+              <span id="lblPointsEarned">+0 pts</span>
+            </div>
+          </div>
+
+          <div class="pay-grid">
+            <div>
+              <label class="field-label">Método de Pago</label>
+              <select id="invPayMethod" class="glass-select" style="width:100%;">
+                <option value="Efectivo">Efectivo</option>
+                <option value="SINPE Móvil">SINPE Móvil (7086-1827)</option>
+                <option value="Tarjeta">Tarjeta</option>
+                <option value="Pendiente">Pendiente / Crédito</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Paga con (₡)</label>
+              <input type="number" id="invCashGiven" class="glass-input" style="width:100%;" min="0" step="100" placeholder="0" />
+            </div>
+            <div class="change-box" id="changeBox" style="display:none;">
+              <span>Vuelto al cliente:</span>
+              <span id="lblChangeDue">₡0</span>
+            </div>
+          </div>
+
+          <div class="checkout-btns">
+            <button type="button" class="btn btn-gold full-btn" id="btnCompleteSale">✓ Emitir Factura y Cobrar</button>
+            <button type="button" class="btn btn-navy" id="btnPrintTicket">🖨️ Imprimir 80mm</button>
+            <button type="button" class="btn" id="btnSendWhatsApp">📲 Enviar WhatsApp</button>
+            <button type="button" class="btn btn-danger" style="grid-column:span 2;" id="btnClearCart">Limpiar Factura</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="tab-history" class="tab-section">
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-label">Ventas Totales</div><div class="stat-val" id="statTotalSales">₡0</div></div>
+        <div class="stat-box"><div class="stat-label">Facturas
