@@ -552,4 +552,1244 @@
     <section id="tab-history" class="tab-section">
       <div class="stats-row">
         <div class="stat-box"><div class="stat-label">Ventas Totales</div><div class="stat-val" id="statTotalSales">₡0</div></div>
-        <div class="stat-box"><div class="stat-label">Facturas
+        <div class="stat-box"><div class="stat-label">Facturas Emitidas</div><div class="stat-val" id="statInvoicesCount">0</div></div>
+        <div class="stat-box"><div class="stat-label">Pendiente / Crédito</div><div class="stat-val" id="statPendingSales" style="color:#B45309;">₡0</div></div>
+        <div class="stat-box"><div class="stat-label">Puntos Otorgados</div><div class="stat-val" id="statTotalPoints" style="color:#8A690E;">0 pts</div></div>
+      </div>
+
+      <div class="glass-panel section-card">
+        <div class="toolbar-row">
+          <h3 style="font-size:15px;font-weight:800;">Historial de Facturas</h3>
+          <div class="action-group">
+            <input type="text" id="histSearch" class="glass-input" placeholder="Buscar por # factura o cliente..." />
+            <button type="button" class="btn" id="btnExportCSV">Exportar CSV</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th># Factura</th><th>Fecha y Hora</th><th>Cliente</th><th>Detalle</th>
+                <th>Método</th><th>Puntos</th><th>Total</th><th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-catalog" class="tab-section">
+      <div class="glass-panel section-card">
+        <div class="toolbar-row">
+          <div>
+            <h3 style="font-size:15px;font-weight:800;">Administración del Catálogo (Orden Alfabético A–Z)</h3>
+            <p style="font-size:12px;color:var(--text-muted);">Agrega productos nuevos o modifica precios y modalidades de venta.</p>
+          </div>
+          <div class="action-group">
+            <input type="text" id="catAdminSearch" class="glass-input" placeholder="Filtrar catálogo..." />
+            <button type="button" class="btn btn-gold" id="btnAdminNewProd">+ Nuevo Producto</button>
+            <button type="button" class="btn" id="btnResetCatalog">Restaurar Catálogo Base</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Producto</th><th>Categoría</th><th>Modalidad</th><th>Precio (₡)</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="catalogAdminBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-clients" class="tab-section">
+      <div class="clients-layout">
+        <div class="glass-panel section-card">
+          <h3 style="font-size:15px;font-weight:800;margin-bottom:4px;" id="clientFormTitle">Registrar Cliente Frecuente</h3>
+          <p style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px;">Cada <strong>₡25</strong> de compra acumula <strong>1 punto</strong> canjeable por promociones o descuentos.</p>
+
+          <input type="hidden" id="editClientId" />
+          <div style="margin-bottom:8px;">
+            <label class="field-label">Nombre Completo *</label>
+            <input type="text" id="cliName" class="glass-input" style="width:100%;" placeholder="Ej. María Fernanda Rojas" />
+          </div>
+          <div style="margin-bottom:8px;">
+            <label class="field-label">Teléfono / WhatsApp</label>
+            <input type="text" id="cliPhone" class="glass-input" style="width:100%;" placeholder="Ej. 8888-8888" />
+          </div>
+          <div style="margin-bottom:8px;">
+            <label class="field-label">Cantón / Distrito</label>
+            <input type="text" id="cliZone" class="glass-input" style="width:100%;" placeholder="Ej. San Isidro, Alajuela" />
+          </div>
+          <div style="margin-bottom:10px;">
+            <label class="field-label">Dirección Exacta</label>
+            <input type="text" id="cliAddress" class="glass-input" style="width:100%;" placeholder="Señas para entrega a domicilio" />
+          </div>
+
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-gold" style="flex:1;" id="btnSaveClient">Guardar Cliente</button>
+            <button type="button" class="btn" id="btnCancelEditClient" style="display:none;">Cancelar</button>
+          </div>
+        </div>
+
+        <div class="glass-panel section-card">
+          <div class="toolbar-row">
+            <div>
+              <h3 style="font-size:15px;font-weight:800;">Directorio de Clientes y Puntos</h3>
+              <p style="font-size:11.5px;color:var(--text-muted);">Regla activa: <strong>₡25 = 1 punto</strong> (1 punto = ₡25 de valor en canje).</p>
+            </div>
+            <input type="text" id="clientSearchInput" class="glass-input" placeholder="Buscar cliente por nombre o teléfono..." />
+          </div>
+          <div id="clientsListContainer"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="qtyModal">
+    <div class="modal-box">
+      <div class="modal-title" id="qtyModalName">Producto</div>
+      <div class="modal-sub" id="qtyModalPriceInfo">Precio: ₡0 / kg</div>
+      <label class="field-label" id="qtyModalLabel">Ingresa el peso en kilogramos (kg):</label>
+      <input type="number" id="qtyModalInput" class="big-qty-input" step="0.05" min="0.05" value="1" />
+      <div class="quick-qty-grid" id="qtyQuickButtons"></div>
+      <div class="modal-subtotal" id="qtyModalSubtotal">Subtotal: ₡0</div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btnCloseQtyModal">Cancelar (Esc)</button>
+        <button type="button" class="btn btn-gold" id="btnConfirmQtyModal">✓ Agregar a Factura</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal-box">
+      <div class="modal-title" id="prodModalTitle">Nuevo Producto</div>
+      <div class="modal-sub">Se guardará ordenado alfabéticamente (A–Z) en tu catálogo.</div>
+      <input type="hidden" id="editProdId" />
+      <div style="margin-bottom:8px;">
+        <label class="field-label">Nombre del Producto *</label>
+        <input type="text" id="prodFormName" class="glass-input" style="width:100%;" placeholder="Ej. Aguacate Hass" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div>
+          <label class="field-label">Categoría</label>
+          <select id="prodFormCat" class="glass-select" style="width:100%;">
+            <option value="Frutas">Frutas</option>
+            <option value="Verduras">Verduras</option>
+            <option value="Hortalizas">Hortalizas</option>
+            <option value="Hierbas">Hierbas</option>
+            <option value="Combos">Combos</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Modalidad de Venta</label>
+          <select id="prodFormUnit" class="glass-select" style="width:100%;">
+            <option value="kg">Por Kilogramo (kg)</option>
+            <option value="ud">Por Unidad (ud)</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="field-label">Precio en Colones (₡) *</label>
+        <input type="number" id="prodFormPrice" class="glass-input" style="width:100%;" min="1" step="25" placeholder="Ej. 2100" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btnCloseProdModal">Cancelar</button>
+        <button type="button" class="btn btn-gold" id="btnSaveProdModal">Guardar Producto</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="manualItemModal">
+    <div class="modal-box">
+      <div class="modal-title">Agregar Ítem Manual</div>
+      <div class="modal-sub">Para productos especiales o fuera de catálogo.</div>
+      <div style="margin-bottom:8px;">
+        <label class="field-label">Descripción *</label>
+        <input type="text" id="manName" class="glass-input" style="width:100%;" placeholder="Ej. Bolsa de hielo / Combo especial" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div>
+          <label class="field-label">Cantidad / Peso</label>
+          <input type="number" id="manQty" class="glass-input" style="width:100%;" step="0.1" min="0.1" value="1" />
+        </div>
+        <div>
+          <label class="field-label">Precio Unitario (₡)</label>
+          <input type="number" id="manPrice" class="glass-input" style="width:100%;" min="1" step="25" placeholder="1000" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btnCloseManualModal">Cancelar</button>
+        <button type="button" class="btn btn-gold" id="btnSaveManualModal">Agregar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="redeemModal">
+    <div class="modal-box">
+      <div class="modal-title">Canjear Puntos de Cliente Frecuente</div>
+      <div class="modal-sub" id="redeemModalClientInfo">Cliente • 0 puntos disponibles</div>
+      <input type="hidden" id="redeemClientId" />
+      <div style="margin-bottom:8px;">
+        <label class="field-label">Puntos a Canjear (1 pt = ₡25 de valor)</label>
+        <input type="number" id="redeemAmountInput" class="glass-input" style="width:100%;" min="1" step="1" value="10" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="field-label">Promoción o Regalía Entregada *</label>
+        <input type="text" id="redeemReasonInput" class="glass-input" style="width:100%;" placeholder="Ej. 1 kg de banano gratis / Descuento promoción" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btnCloseRedeemModal">Cancelar</button>
+        <button type="button" class="btn btn-gold" id="btnConfirmRedeemModal">Confirmar Canje</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="cloudModal">
+    <div class="modal-box wide">
+      <div class="modal-title">Guardar Datos en la Web y en la Nube</div>
+      <div class="modal-sub">Evita depender del caché del navegador sincronizando con Google Sheets o descargando tu página con los datos grabados adentro.</div>
+
+      <div style="background:#F0F7FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px;margin-bottom:12px;">
+        <div style="font-weight:800;font-size:13px;color:var(--navy-900);margin-bottom:4px;">Opción 1: Descargar este HTML con todos tus datos grabados adentro</div>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Genera un archivo <strong>index.html</strong> actualizado con tus productos, precios, clientes, puntos, facturas y URL de nube incrustados en el código fuente para subirlo a tu GitHub Pages.</p>
+        <button type="button" class="btn btn-gold" id="btnDownloadEmbeddedHTML">⬇️ Descargar index.html con Datos Grabados</button>
+      </div>
+
+      <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px;">
+        <div style="font-weight:800;font-size:13px;color:var(--navy-900);margin-bottom:4px;">Opción 2: Sincronización en Tiempo Real (Google Sheets)</div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input type="url" id="gasUrlInput" class="glass-input" style="flex:1;" placeholder="URL de tu Google Apps Script (https://script.google.com/macros/s/.../exec)" />
+          <button type="button" class="btn btn-navy" id="btnSaveGasUrl">Conectar</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <span style="font-size:11.5px;font-weight:700;color:var(--navy-900);">Código para Google Sheets (Extensiones → Apps Script):</span>
+          <button type="button" class="btn" style="padding:4px 8px;font-size:11px;" id="btnCopyGasCode">Copiar Código</button>
+        </div>
+        <textarea readonly class="code-area" id="gasCodeBox">function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var raw = sheet.getRange("A1").getValue();
+  return ContentService
+    .createTextOutput(raw || "{}")
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    var payload = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+    sheet.getRange("A1").setValue(payload);
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, savedAt: new Date().toISOString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}</textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btnSyncNow">🔄 Sincronizar Ahora</button>
+        <button type="button" class="btn btn-navy" id="btnCloseCloudModal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="printReceiptArea"></div>
+  <div class="toast" id="toastBox"></div>
+
+  <script id="embeddedDataScript">
+    window.EMBEDDED_XMJ_DB = null;
+    window.EMBEDDED_GAS_URL = "";
+  </script>
+
+  <script>
+    (function () {
+      /* PEGA AQUÍ TU URL /exec DE GOOGLE APPS SCRIPT SI QUIERES DEJARLA FIJA EN GITHUB */
+      const DEFAULT_GAS_URL = "";
+
+      const STORAGE_KEY = "xmj_pos_db_v4";
+      const GAS_URL_KEY = "xmj_pos_gas_url";
+      const COLONES_PER_POINT = 25;
+
+      const DEFAULT_PRODUCTS = [
+        { id: "p1", name: "Aguacate Hass", category: "Frutas", unit: "kg", price: 2100 },
+        { id: "p2", name: "Ajo", category: "Hortalizas", unit: "kg", price: 3200 },
+        { id: "p3", name: "Apio", category: "Hierbas", unit: "ud", price: 500 },
+        { id: "p4", name: "Ayote Sazón", category: "Verduras", unit: "kg", price: 700 },
+        { id: "p5", name: "Ayote Tierno", category: "Verduras", unit: "kg", price: 800 },
+        { id: "p6", name: "Banano Criollo", category: "Frutas", unit: "ud", price: 60 },
+        { id: "p7", name: "Brócoli", category: "Hortalizas", unit: "kg", price: 1800 },
+        { id: "p8", name: "Camote", category: "Verduras", unit: "kg", price: 1100 },
+        { id: "p9", name: "Cebolla Blanca", category: "Hortalizas", unit: "kg", price: 1200 },
+        { id: "p10", name: "Cebolla Morada", category: "Hortalizas", unit: "kg", price: 1500 },
+        { id: "p11", name: "Chayote Criollo", category: "Verduras", unit: "ud", price: 450 },
+        { id: "p12", name: "Chayote Quelites", category: "Verduras", unit: "kg", price: 900 },
+        { id: "p13", name: "Chile Dulce", category: "Hortalizas", unit: "ud", price: 300 },
+        { id: "p14", name: "Chile Jalapeño", category: "Hortalizas", unit: "kg", price: 1800 },
+        { id: "p15", name: "Chile Panameño", category: "Hortalizas", unit: "ud", price: 100 },
+        { id: "p16", name: "Coliflor", category: "Hortalizas", unit: "ud", price: 1200 },
+        { id: "p17", name: "Culantro Castilla", category: "Hierbas", unit: "ud", price: 250 },
+        { id: "p18", name: "Culantro Coyote", category: "Hierbas", unit: "ud", price: 250 },
+        { id: "p19", name: "Elote Dulce", category: "Verduras", unit: "ud", price: 350 },
+        { id: "p20", name: "Espinaca", category: "Hierbas", unit: "ud", price: 600 },
+        { id: "p21", name: "Fresa", category: "Frutas", unit: "kg", price: 2800 },
+        { id: "p22", name: "Guayaba", category: "Frutas", unit: "kg", price: 1200 },
+        { id: "p23", name: "Hierbabuena", category: "Hierbas", unit: "ud", price: 300 },
+        { id: "p24", name: "Jengibre", category: "Hortalizas", unit: "kg", price: 2400 },
+        { id: "p25", name: "Lechuga Americana", category: "Hortalizas", unit: "ud", price: 500 },
+        { id: "p26", name: "Limón Mandarino", category: "Frutas", unit: "ud", price: 80 },
+        { id: "p27", name: "Limón Mesino", category: "Frutas", unit: "ud", price: 100 },
+        { id: "p28", name: "Mandarina", category: "Frutas", unit: "kg", price: 1300 },
+        { id: "p29", name: "Mango Maduro", category: "Frutas", unit: "kg", price: 1200 },
+        { id: "p30", name: "Manzana Gala", category: "Frutas", unit: "ud", price: 450 },
+        { id: "p31", name: "Manzana Verde", category: "Frutas", unit: "ud", price: 500 },
+        { id: "p32", name: "Maracuyá", category: "Frutas", unit: "kg", price: 1500 },
+        { id: "p33", name: "Melón", category: "Frutas", unit: "kg", price: 900 },
+        { id: "p34", name: "Mora", category: "Frutas", unit: "kg", price: 2500 },
+        { id: "p35", name: "Naranja Dulce", category: "Frutas", unit: "ud", price: 125 },
+        { id: "p36", name: "Ñampí", category: "Verduras", unit: "kg", price: 1300 },
+        { id: "p37", name: "Papa Blanca", category: "Verduras", unit: "kg", price: 1200 },
+        { id: "p38", name: "Papaya", category: "Frutas", unit: "kg", price: 850 },
+        { id: "p39", name: "Pepino", category: "Hortalizas", unit: "kg", price: 750 },
+        { id: "p40", name: "Pera", category: "Frutas", unit: "ud", price: 500 },
+        { id: "p41", name: "Perejil", category: "Hierbas", unit: "ud", price: 300 },
+        { id: "p42", name: "Piña", category: "Frutas", unit: "ud", price: 1000 },
+        { id: "p43", name: "Plátano Maduro", category: "Verduras", unit: "ud", price: 220 },
+        { id: "p44", name: "Plátano Verde", category: "Verduras", unit: "ud", price: 220 },
+        { id: "p45", name: "Remolacha", category: "Hortalizas", unit: "kg", price: 1100 },
+        { id: "p46", name: "Repollo Morado", category: "Hortalizas", unit: "kg", price: 1100 },
+        { id: "p47", name: "Repollo Verde", category: "Hortalizas", unit: "kg", price: 800 },
+        { id: "p48", name: "Sandía", category: "Frutas", unit: "kg", price: 650 },
+        { id: "p49", name: "Tiquisque", category: "Verduras", unit: "kg", price: 1400 },
+        { id: "p50", name: "Tomate", category: "Hortalizas", unit: "kg", price: 1100 },
+        { id: "p51", name: "Vainica", category: "Verduras", unit: "kg", price: 1500 },
+        { id: "p52", name: "Yuca", category: "Verduras", unit: "kg", price: 850 },
+        { id: "p53", name: "Zanahoria", category: "Hortalizas", unit: "kg", price: 800 }
+      ];
+
+      let memStore = {};
+      function safeGet(key) {
+        try { return window.localStorage.getItem(key); } catch (e) { return memStore[key] || null; }
+      }
+      function safeSet(key, val) {
+        memStore[key] = val;
+        try { window.localStorage.setItem(key, val); } catch (e) {}
+      }
+
+      let db = {
+        products: [],
+        invoices: [],
+        clients: [],
+        nextInvoiceNumber: 1,
+        updatedAt: Date.now()
+      };
+
+      let cart = [];
+      let activeCategory = "Todos";
+      let quickEditMode = false;
+      let selectedProductForQty = null;
+      let expandedClientHistoryId = null;
+
+      function formatCRC(amount) {
+        return "₡" + Math.round(Number(amount) || 0).toLocaleString("es-CR");
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toastBox");
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.remove("show"), 2500);
+      }
+
+      function sortProductsAZ(list) {
+        return list.slice().sort((a, b) => a.name.localeCompare(b.name, "es", { sensitivity: "base" }));
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function loadDatabase() {
+        let loaded = null;
+        if (window.EMBEDDED_XMJ_DB && Array.isArray(window.EMBEDDED_XMJ_DB.products) && window.EMBEDDED_XMJ_DB.products.length > 0) {
+          loaded = window.EMBEDDED_XMJ_DB;
+        }
+        const rawLocal = safeGet(STORAGE_KEY);
+        if (rawLocal) {
+          try {
+            const parsed = JSON.parse(rawLocal);
+            if (parsed && Array.isArray(parsed.products) && parsed.products.length > 0) {
+              if (!loaded || (parsed.updatedAt || 0) >= (loaded.updatedAt || 0)) {
+                loaded = parsed;
+              }
+            }
+          } catch (e) {}
+        }
+
+        if (loaded) {
+          db.products = sortProductsAZ(loaded.products);
+          db.invoices = Array.isArray(loaded.invoices) ? loaded.invoices : [];
+          db.clients = Array.isArray(loaded.clients) ? loaded.clients : [];
+          db.nextInvoiceNumber = Number(loaded.nextInvoiceNumber) || (db.invoices.length + 1);
+          db.updatedAt = loaded.updatedAt || Date.now();
+        } else {
+          db.products = sortProductsAZ(DEFAULT_PRODUCTS);
+          db.invoices = [];
+          db.clients = [];
+          db.nextInvoiceNumber = 1;
+          db.updatedAt = Date.now();
+        }
+
+        const avo = db.products.find(p => p.name.toLowerCase() === "aguacate hass");
+        if (avo && avo.unit !== "kg") {
+          avo.unit = "kg";
+          avo.price = 2100;
+        }
+        saveDatabase(false);
+      }
+
+      function saveDatabase(syncCloud = true) {
+        db.products = sortProductsAZ(db.products);
+        db.updatedAt = Date.now();
+        safeSet(STORAGE_KEY, JSON.stringify(db));
+        if (syncCloud) pushToCloudIfConfigured();
+      }
+
+      function getGasUrl() {
+        return (safeGet(GAS_URL_KEY) || window.EMBEDDED_GAS_URL || DEFAULT_GAS_URL || "").trim();
+      }
+
+      function updateCloudBadge() {
+        const url = getGasUrl();
+        const dot = document.getElementById("cloudStatusDot");
+        const txt = document.getElementById("cloudStatusText");
+        if (url) { dot.classList.add("online"); txt.textContent = "Nube Activa"; }
+        else { dot.classList.remove("online"); txt.textContent = "Nube / Web"; }
+      }
+
+      async function pullFromCloudIfConfigured() {
+        const url = getGasUrl();
+        updateCloudBadge();
+        if (!url) return;
+        try {
+          const res = await fetch(url);
+          const remote = await res.json();
+          if (remote && Array.isArray(remote.products) && remote.products.length > 0 && (remote.updatedAt || 0) > (db.updatedAt || 0)) {
+            db = remote;
+            db.products = sortProductsAZ(db.products);
+            safeSet(STORAGE_KEY, JSON.stringify(db));
+            renderAll();
+          }
+        } catch (e) {}
+      }
+
+      async function pushToCloudIfConfigured() {
+        const url = getGasUrl();
+        if (!url) return;
+        try {
+          await fetch(url, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify(db)
+          });
+        } catch (e) {}
+      }
+
+      function renderPosCatalog() {
+        const grid = document.getElementById("posGrid");
+        const term = (document.getElementById("posSearch").value || "").trim().toLowerCase();
+        const filtered = db.products.filter(p => {
+          const matchCat = activeCategory === "Todos" || p.category === activeCategory;
+          const matchTerm = !term || p.name.toLowerCase().includes(term);
+          return matchCat && matchTerm;
+        });
+
+        document.getElementById("posCountLabel").textContent = `${filtered.length} producto${filtered.length === 1 ? "" : "s"}`;
+
+        if (!filtered.length) {
+          grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;background:rgba(255,255,255,0.75);border-radius:14px;color:var(--text-muted);">No hay productos con ese filtro.</div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(p => `
+          <div class="prod-card ${quickEditMode ? "edit-highlight" : ""}" data-prod-id="${p.id}">
+            <button type="button" class="card-edit-mini" data-edit-prod="${p.id}" title="Editar">✏️</button>
+            <div class="prod-name">${escapeHtml(p.name)}</div>
+            <div class="prod-meta">
+              <span class="prod-price">${formatCRC(p.price)}</span>
+              <span class="prod-unit">/${p.unit}</span>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function renderCatalogAdmin() {
+        const tbody = document.getElementById("catalogAdminBody");
+        const term = (document.getElementById("catAdminSearch").value || "").trim().toLowerCase();
+        const list = db.products.filter(p => !term || p.name.toLowerCase().includes(term) || p.category.toLowerCase().includes(term));
+
+        tbody.innerHTML = list.map(p => `
+          <tr>
+            <td><strong>${escapeHtml(p.name)}</strong></td>
+            <td>${escapeHtml(p.category)}</td>
+            <td>${p.unit === "kg" ? "Kilogramo (kg)" : "Unidad (ud)"}</td>
+            <td><strong>${formatCRC(p.price)}</strong></td>
+            <td>
+              <button type="button" class="btn" style="padding:4px 8px;font-size:11px;" data-edit-prod="${p.id}">✏️ Editar</button>
+              <button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:11px;" data-del-prod="${p.id}">Eliminar</button>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      function findMatchingClient(name, phone) {
+        const cleanPhone = (phone || "").replace(/\D/g, "");
+        const cleanName = (name || "").trim().toLowerCase();
+        if (cleanPhone.length >= 6) {
+          const byPhone = db.clients.find(c => (c.phone || "").replace(/\D/g, "") === cleanPhone);
+          if (byPhone) return byPhone;
+        }
+        if (cleanName) {
+          const byName = db.clients.find(c => c.name.trim().toLowerCase() === cleanName);
+          if (byName) return byName;
+        }
+        return null;
+      }
+
+      function updatePosLoyaltyBanner() {
+        const client = findMatchingClient(
+          document.getElementById("invClientName").value,
+          document.getElementById("invClientPhone").value
+        );
+        const banner = document.getElementById("posLoyaltyBanner");
+        if (client) {
+          const avail = Math.max(0, Number(client.pointsAvailable) || 0);
+          banner.style.display = "block";
+          document.getElementById("posLoyaltyName").textContent = `${client.name} • Cliente Frecuente`;
+          document.getElementById("posLoyaltyAvailable").textContent = `${avail} pts (${formatCRC(avail * COLONES_PER_POINT)})`;
+          const inp = document.getElementById("posRedeemPointsInput");
+          inp.max = avail;
+          if (Number(inp.value) > avail) inp.value = avail;
+        } else {
+          banner.style.display = "none";
+          document.getElementById("posRedeemPointsInput").value = 0;
+        }
+        recalculateTotals();
+      }
+
+      function renderClientsDatalist() {
+        document.getElementById("clientsDatalist").innerHTML = db.clients
+          .map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.phone || "")} • ${c.pointsAvailable || 0} pts</option>`)
+          .join("");
+      }
+
+      function renderClientsSection() {
+        const container = document.getElementById("clientsListContainer");
+        const term = (document.getElementById("clientSearchInput").value || "").trim().toLowerCase();
+        const list = db.clients.filter(c =>
+          !term ||
+          c.name.toLowerCase().includes(term) ||
+          (c.phone || "").toLowerCase().includes(term) ||
+          (c.zone || "").toLowerCase().includes(term)
+        );
+
+        if (!list.length) {
+          container.innerHTML = `<div class="cart-empty">No hay clientes frecuentes registrados aún.</div>`;
+          return;
+        }
+
+        container.innerHTML = list.map(c => {
+          const avail = Math.max(0, Number(c.pointsAvailable) || 0);
+          const earned = Number(c.pointsEarnedTotal) || 0;
+          const redeemed = Number(c.pointsRedeemedTotal) || 0;
+          const spent = Number(c.totalSpent) || 0;
+          const history = Array.isArray(c.history) ? c.history : [];
+          const isExpanded = expandedClientHistoryId === c.id;
+
+          const historyHtml = isExpanded ? `
+            <div class="client-history-drawer">
+              <div style="font-weight:800;margin-bottom:6px;">Historial de Compras y Canjes (${history.length})</div>
+              ${history.length === 0 ? `<div style="color:var(--text-muted);">Sin movimientos registrados.</div>` : history.slice().reverse().map(h => `
+                <div class="hist-entry">
+                  <div>
+                    <strong>${h.type === "redeem" ? "🎁 Canje de Puntos" : "🧾 Factura #" + String(h.invoiceNumber).padStart(4, "0")}</strong>
+                    <span style="color:var(--text-muted);font-size:11px;"> • ${escapeHtml(h.date)}</span>
+                    <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(h.summary || "")}</div>
+                  </div>
+                  <div style="text-align:right;white-space:nowrap;">
+                    ${h.type === "redeem"
+                      ? `<span style="color:#B45309;font-weight:800;">-${h.pointsUsed} pts</span>`
+                      : `<div style="font-weight:800;">${formatCRC(h.total)}</div>
+                         <div style="font-size:11px;color:#047857;font-weight:700;">+${h.pointsEarned} pts</div>`
+                    }
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          ` : "";
+
+          return `
+            <div class="client-card">
+              <div class="client-card-head">
+                <div>
+                  <div style="font-size:14px;font-weight:800;">${escapeHtml(c.name)}</div>
+                  <div style="font-size:11.5px;color:var(--text-muted);">
+                    ${c.phone ? "📱 " + escapeHtml(c.phone) : "Sin teléfono"}
+                    ${c.zone ? " • 📍 " + escapeHtml(c.zone) : ""}
+                  </div>
+                </div>
+                <div class="points-pill">⭐ ${avail} pts (${formatCRC(avail * COLONES_PER_POINT)})</div>
+              </div>
+              <div class="client-metrics">
+                <div><span style="color:var(--text-muted);display:block;font-size:10px;">Disponibles</span><strong>${avail} pts</strong></div>
+                <div><span style="color:var(--text-muted);display:block;font-size:10px;">Acumulados</span><strong>${earned} pts</strong></div>
+                <div><span style="color:var(--text-muted);display:block;font-size:10px;">Canjeados</span><strong>${redeemed} pts</strong></div>
+                <div><span style="color:var(--text-muted);display:block;font-size:10px;">Total Comprado</span><strong>${formatCRC(spent)}</strong></div>
+              </div>
+              <div class="action-group">
+                <button type="button" class="btn btn-gold" style="padding:5px 10px;font-size:11.5px;" data-bill-client="${c.id}">🧾 Facturar</button>
+                <button type="button" class="btn btn-navy" style="padding:5px 10px;font-size:11.5px;" data-redeem-client="${c.id}">🎁 Canjear Puntos</button>
+                <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" data-toggle-client-hist="${c.id}">${isExpanded ? "Ocultar Historial" : "📋 Historial (" + history.length + ")"}</button>
+                <button type="button" class="btn" style="padding:5px 9px;font-size:11.5px;" data-edit-client="${c.id}">✏️</button>
+                <button type="button" class="btn btn-danger" style="padding:5px 9px;font-size:11.5px;" data-del-client="${c.id}">🗑️</button>
+              </div>
+              ${historyHtml}
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderCart() {
+        document.getElementById("invoiceNumberLabel").textContent = "#" + String(db.nextInvoiceNumber).padStart(4, "0");
+        const list = document.getElementById("cartList");
+        if (!cart.length) {
+          list.innerHTML = `<div class="cart-empty">Selecciona un producto del catálogo para ingresar su peso (kg) o unidades.</div>`;
+        } else {
+          list.innerHTML = cart.map((item, idx) => `
+            <div class="cart-item">
+              <div class="cart-item-info">
+                <div class="cart-item-name">${escapeHtml(item.name)}</div>
+                <div class="cart-item-sub">${item.qty} ${item.unit} × ${formatCRC(item.price)}</div>
+              </div>
+              <div class="cart-item-actions">
+                <span class="cart-item-total">${formatCRC(item.subtotal)}</span>
+                <button type="button" class="mini-del" data-remove-cart="${idx}">×</button>
+              </div>
+            </div>
+          `).join("");
+        }
+        recalculateTotals();
+      }
+
+      function recalculateTotals() {
+        const itemsSubtotal = cart.reduce((acc, it) => acc + it.subtotal, 0);
+        const delivery = Math.max(0, Number(document.getElementById("invDeliveryFee").value) || 0);
+        const manualDiscount = Math.max(0, Number(document.getElementById("invDiscountFee").value) || 0);
+
+        const client = findMatchingClient(
+          document.getElementById("invClientName").value,
+          document.getElementById("invClientPhone").value
+        );
+        let redeemPts = 0;
+        if (client) {
+          const avail = Math.max(0, Number(client.pointsAvailable) || 0);
+          redeemPts = Math.min(avail, Math.max(0, Math.floor(Number(document.getElementById("posRedeemPointsInput").value) || 0)));
+        }
+        const pointsDiscountCRC = redeemPts * COLONES_PER_POINT;
+        const grandTotal = Math.max(0, itemsSubtotal + delivery - manualDiscount - pointsDiscountCRC);
+        const pointsEarned = Math.floor(grandTotal / COLONES_PER_POINT);
+
+        document.getElementById("lblSubtotal").textContent = formatCRC(itemsSubtotal);
+        document.getElementById("lblDelivery").textContent = formatCRC(delivery);
+
+        const rowPts = document.getElementById("rowPointsDiscount");
+        rowPts.style.display = redeemPts > 0 ? "flex" : "none";
+        document.getElementById("lblRedeemedPtsCount").textContent = redeemPts;
+        document.getElementById("lblPointsDiscount").textContent = "-" + formatCRC(pointsDiscountCRC);
+
+        const rowDisc = document.getElementById("rowExtraDiscount");
+        rowDisc.style.display = manualDiscount > 0 ? "flex" : "none";
+        document.getElementById("lblExtraDiscount").textContent = "-" + formatCRC(manualDiscount);
+
+        document.getElementById("lblGrandTotal").textContent = formatCRC(grandTotal);
+        document.getElementById("lblPointsEarned").textContent = `+${pointsEarned} pts`;
+
+        const cashGiven = Number(document.getElementById("invCashGiven").value) || 0;
+        const payMethod = document.getElementById("invPayMethod").value;
+        const changeBox = document.getElementById("changeBox");
+        if (payMethod === "Efectivo" && cashGiven > 0) {
+          changeBox.style.display = "flex";
+          document.getElementById("lblChangeDue").textContent = formatCRC(Math.max(0, cashGiven - grandTotal));
+        } else {
+          changeBox.style.display = "none";
+        }
+
+        return { itemsSubtotal, delivery, manualDiscount, redeemPts, pointsDiscountCRC, grandTotal, pointsEarned };
+      }
+
+      function openQtyModal(product) {
+        selectedProductForQty = product;
+        document.getElementById("qtyModalName").textContent = product.name;
+        document.getElementById("qtyModalPriceInfo").textContent = `Precio: ${formatCRC(product.price)} / ${product.unit === "kg" ? "kilogramo" : "unidad"}`;
+        const inp = document.getElementById("qtyModalInput");
+        const quickBox = document.getElementById("qtyQuickButtons");
+
+        if (product.unit === "kg") {
+          document.getElementById("qtyModalLabel").textContent = "Ingresa el peso en kilogramos (kg):";
+          inp.step = "0.05"; inp.min = "0.05"; inp.value = "1";
+          quickBox.innerHTML = [0.25, 0.5, 1, 1.5, 2, 2.5, 3, 5].map(v => `<button type="button" class="btn" data-set-qty="${v}">${v} kg</button>`).join("");
+        } else {
+          document.getElementById("qtyModalLabel").textContent = "Ingresa la cantidad de unidades:";
+          inp.step = "1"; inp.min = "1"; inp.value = "1";
+          quickBox.innerHTML = [1, 2, 3, 4, 5, 6, 10, 12].map(v => `<button type="button" class="btn" data-set-qty="${v}">${v} ud</button>`).join("");
+        }
+
+        updateQtyModalSubtotal();
+        document.getElementById("qtyModal").classList.add("open");
+        setTimeout(() => { inp.focus(); inp.select(); }, 30);
+      }
+
+      function updateQtyModalSubtotal() {
+        if (!selectedProductForQty) return;
+        const qty = Math.max(0, Number(document.getElementById("qtyModalInput").value) || 0);
+        document.getElementById("qtyModalSubtotal").textContent = `Subtotal: ${formatCRC(Math.round(qty * selectedProductForQty.price))}`;
+      }
+
+      function confirmQtyModal() {
+        if (!selectedProductForQty) return;
+        const qty = Number(document.getElementById("qtyModalInput").value);
+        if (!qty || qty <= 0) { showToast("Ingresa una cantidad válida"); return; }
+        cart.push({
+          id: selectedProductForQty.id,
+          name: selectedProductForQty.name,
+          unit: selectedProductForQty.unit,
+          price: selectedProductForQty.price,
+          qty: Number(qty.toFixed(3)),
+          subtotal: Math.round(qty * selectedProductForQty.price)
+        });
+        document.getElementById("qtyModal").classList.remove("open");
+        selectedProductForQty = null;
+        renderCart();
+      }
+
+      function buildCurrentInvoiceObject() {
+        const totals = recalculateTotals();
+        return {
+          number: db.nextInvoiceNumber,
+          date: new Date().toLocaleString("es-CR", { dateStyle: "short", timeStyle: "short" }),
+          clientName: (document.getElementById("invClientName").value || "").trim() || "Cliente General",
+          clientPhone: (document.getElementById("invClientPhone").value || "").trim(),
+          items: cart.map(c => ({ ...c })),
+          itemsSubtotal: totals.itemsSubtotal,
+          delivery: totals.delivery,
+          manualDiscount: totals.manualDiscount,
+          pointsUsed: totals.redeemPts,
+          pointsDiscountCRC: totals.pointsDiscountCRC,
+          total: totals.grandTotal,
+          pointsEarned: totals.pointsEarned,
+          payMethod: document.getElementById("invPayMethod").value
+        };
+      }
+
+      function completeSale() {
+        if (!cart.length) { showToast("Agrega al menos un producto a la factura"); return; }
+        const inv = buildCurrentInvoiceObject();
+        db.invoices.unshift(inv);
+        db.nextInvoiceNumber += 1;
+
+        let clientBalanceAfter = null;
+        if (inv.clientName !== "Cliente General" || inv.clientPhone) {
+          let client = findMatchingClient(inv.clientName, inv.clientPhone);
+          if (!client) {
+            client = {
+              id: "c_" + Date.now(), name: inv.clientName, phone: inv.clientPhone,
+              zone: "", address: "", pointsAvailable: 0, pointsEarnedTotal: 0,
+              pointsRedeemedTotal: 0, totalSpent: 0, history: []
+            };
+            db.clients.push(client);
+          }
+          client.pointsAvailable = Math.max(0, (Number(client.pointsAvailable) || 0) - inv.pointsUsed + inv.pointsEarned);
+          client.pointsEarnedTotal = (Number(client.pointsEarnedTotal) || 0) + inv.pointsEarned;
+          client.pointsRedeemedTotal = (Number(client.pointsRedeemedTotal) || 0) + inv.pointsUsed;
+          client.totalSpent = (Number(client.totalSpent) || 0) + inv.total;
+          client.history.push({
+            type: "purchase", invoiceNumber: inv.number, date: inv.date,
+            total: inv.total, pointsEarned: inv.pointsEarned, pointsUsed: inv.pointsUsed,
+            summary: inv.items.map(i => `${i.qty}${i.unit} ${i.name}`).join(", ")
+          });
+          clientBalanceAfter = client.pointsAvailable;
+        }
+
+        inv.clientPointsBalanceAfter = clientBalanceAfter;
+        saveDatabase(true);
+        prepareReceiptHtml(inv);
+
+        cart = [];
+        document.getElementById("invClientName").value = "";
+        document.getElementById("invClientPhone").value = "";
+        document.getElementById("invDeliveryFee").value = 0;
+        document.getElementById("invDiscountFee").value = 0;
+        document.getElementById("invCashGiven").value = "";
+        document.getElementById("posRedeemPointsInput").value = 0;
+
+        renderAll();
+        showToast(`Factura #${String(inv.number).padStart(4, "0")} emitida (+${inv.pointsEarned} pts)`);
+      }
+
+      function prepareReceiptHtml(inv) {
+        const lines = inv.items.map(i =>
+          `<div style="display:flex;justify-content:space-between;"><span>${i.qty}${i.unit} ${escapeHtml(i.name)}</span><span>${formatCRC(i.subtotal)}</span></div>`
+        ).join("");
+        document.getElementById("printReceiptArea").innerHTML = `
+          <div style="text-align:center;margin-bottom:6px;">
+            <strong style="font-size:14px;">XMJ FRUTERÍA & VERDULERÍA</strong><br/>
+            San Isidro, Calle Loría, Alajuela • 7086-1827<br/>--------------------------------
+          </div>
+          <div style="font-size:11px;margin-bottom:5px;">
+            Factura: <strong>#${String(inv.number).padStart(4, "0")}</strong><br/>
+            Fecha: ${escapeHtml(inv.date)}<br/>
+            Cliente: ${escapeHtml(inv.clientName)} • ${escapeHtml(inv.payMethod)}
+          </div>
+          <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:5px 0;margin-bottom:5px;">${lines}</div>
+          <div style="font-size:12px;">
+            <div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL:</span><span>${formatCRC(inv.total)}</span></div>
+            ${inv.clientName !== "Cliente General" ? `<div style="font-size:11px;margin-top:4px;">Puntos ganados: +${inv.pointsEarned} pts</div>` : ""}
+          </div>
+        `;
+      }
+
+      function sendInvoiceWhatsApp(inv) {
+        const digits = (inv.clientPhone || "").replace(/\D/g, "");
+        const target = digits.length === 8 ? "506" + digits : digits;
+        const lines = inv.items.map(i => `• ${i.qty} ${i.unit} ${i.name}: ${formatCRC(i.subtotal)}`).join("\n");
+        const msg = `*XMJ Frutería & Verdulería*\nComprobante *#${String(inv.number).padStart(4, "0")}*\nCliente: ${inv.clientName}\n\n${lines}\n\n*TOTAL: ${formatCRC(inv.total)}*\nSINPE Móvil: 7086-1827`;
+        window.open(target ? `https://wa.me/${target}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+      }
+
+      function renderHistory() {
+        const tbody = document.getElementById("historyTableBody");
+        const term = (document.getElementById("histSearch").value || "").trim().toLowerCase();
+        let totalSales = 0, pendingSales = 0, totalPts = 0;
+
+        db.invoices.forEach(inv => {
+          totalSales += Number(inv.total) || 0;
+          if (inv.payMethod === "Pendiente") pendingSales += Number(inv.total) || 0;
+          totalPts += Number(inv.pointsEarned) || 0;
+        });
+
+        document.getElementById("statTotalSales").textContent = formatCRC(totalSales);
+        document.getElementById("statInvoicesCount").textContent = db.invoices.length;
+        document.getElementById("statPendingSales").textContent = formatCRC(pendingSales);
+        document.getElementById("statTotalPoints").textContent = `${totalPts} pts`;
+
+        const filtered = db.invoices.filter(inv =>
+          !term || String(inv.number).includes(term) || (inv.clientName || "").toLowerCase().includes(term)
+        );
+
+        tbody.innerHTML = filtered.length ? filtered.map((inv, idx) => `
+          <tr>
+            <td><strong>#${String(inv.number).padStart(4, "0")}</strong></td>
+            <td>${escapeHtml(inv.date)}</td>
+            <td>${escapeHtml(inv.clientName)}</td>
+            <td style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(inv.items.map(i => `${i.qty}${i.unit} ${i.name}`).join(", "))}</td>
+            <td>${escapeHtml(inv.payMethod)}</td>
+            <td>+${inv.pointsEarned || 0}</td>
+            <td><strong>${formatCRC(inv.total)}</strong></td>
+            <td>
+              <button type="button" class="btn" style="padding:4px 7px;font-size:11px;" data-reprint-inv="${idx}">🖨️</button>
+              <button type="button" class="btn" style="padding:4px 7px;font-size:11px;" data-wa-inv="${idx}">📲</button>
+              <button type="button" class="btn btn-danger" style="padding:4px 7px;font-size:11px;" data-del-inv="${idx}">×</button>
+            </td>
+          </tr>
+        `).join("") : `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:18px;">No hay facturas registradas.</td></tr>`;
+      }
+
+      function downloadEmbeddedHtml() {
+        const clone = document.documentElement.cloneNode(true);
+        const emb = clone.querySelector("#embeddedDataScript");
+        const activeUrl = getGasUrl();
+        if (emb) {
+          emb.textContent = `\nwindow.EMBEDDED_XMJ_DB = ${JSON.stringify(db)};\nwindow.EMBEDDED_GAS_URL = ${JSON.stringify(activeUrl)};\n`;
+        }
+        clone.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+        const blob = new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "index.html";
+        a.click();
+        showToast("index.html descargado con datos y nube incrustados");
+      }
+
+      function renderAll() {
+        renderPosCatalog();
+        renderCatalogAdmin();
+        renderClientsDatalist();
+        renderClientsSection();
+        renderCart();
+        renderHistory();
+        updateCloudBadge();
+      }
+
+      document.addEventListener("click", function (e) {
+        const tabBtn = e.target.closest("[data-tab]");
+        if (tabBtn) {
+          const target = tabBtn.getAttribute("data-tab");
+          document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+          tabBtn.classList.add("active");
+          document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+          document.getElementById("tab-" + target).classList.add("active");
+          return;
+        }
+
+        const catBtn = e.target.closest("[data-cat]");
+        if (catBtn) {
+          activeCategory = catBtn.getAttribute("data-cat");
+          document.querySelectorAll(".cat-pill").forEach(p => p.classList.remove("active"));
+          catBtn.classList.add("active");
+          renderPosCatalog();
+          return;
+        }
+
+        const editProdBtn = e.target.closest("[data-edit-prod]");
+        if (editProdBtn) {
+          e.stopPropagation();
+          const prod = db.products.find(p => p.id === editProdBtn.getAttribute("data-edit-prod"));
+          if (prod) {
+            document.getElementById("prodModalTitle").textContent = "Editar Producto";
+            document.getElementById("editProdId").value = prod.id;
+            document.getElementById("prodFormName").value = prod.name;
+            document.getElementById("prodFormCat").value = prod.category;
+            document.getElementById("prodFormUnit").value = prod.unit;
+            document.getElementById("prodFormPrice").value = prod.price;
+            document.getElementById("productModal").classList.add("open");
+          }
+          return;
+        }
+
+        const delProdBtn = e.target.closest("[data-del-prod]");
+        if (delProdBtn) {
+          db.products = db.products.filter(p => p.id !== delProdBtn.getAttribute("data-del-prod"));
+          saveDatabase(true);
+          renderAll();
+          showToast("Producto eliminado");
+          return;
+        }
+
+        const prodCard = e.target.closest("[data-prod-id]");
+        if (prodCard) {
+          const prod = db.products.find(p => p.id === prodCard.getAttribute("data-prod-id"));
+          if (!prod) return;
+          if (quickEditMode) {
+            document.getElementById("prodModalTitle").textContent = "Editar Producto";
+            document.getElementById("editProdId").value = prod.id;
+            document.getElementById("prodFormName").value = prod.name;
+            document.getElementById("prodFormCat").value = prod.category;
+            document.getElementById("prodFormUnit").value = prod.unit;
+            document.getElementById("prodFormPrice").value = prod.price;
+            document.getElementById("productModal").classList.add("open");
+          } else {
+            openQtyModal(prod);
+          }
+          return;
+        }
+
+        const setQtyBtn = e.target.closest("[data-set-qty]");
+        if (setQtyBtn) {
+          document.getElementById("qtyModalInput").value = setQtyBtn.getAttribute("data-set-qty");
+          updateQtyModalSubtotal();
+          return;
+        }
+
+        const remCartBtn = e.target.closest("[data-remove-cart]");
+        if (remCartBtn) {
+          cart.splice(Number(remCartBtn.getAttribute("data-remove-cart")), 1);
+          renderCart();
+          return;
+        }
+
+        const billCliBtn = e.target.closest("[data-bill-client]");
+        if (billCliBtn) {
+          const c = db.clients.find(x => x.id === billCliBtn.getAttribute("data-bill-client"));
+          if (c) {
+            document.getElementById("invClientName").value = c.name;
+            document.getElementById("invClientPhone").value = c.phone || "";
+            updatePosLoyaltyBanner();
+            document.querySelector('[data-tab="pos"]').click();
+          }
+          return;
+        }
+
+        const redeemCliBtn = e.target.closest("[data-redeem-client]");
+        if (redeemCliBtn) {
+          const c = db.clients.find(x => x.id === redeemCliBtn.getAttribute("data-redeem-client"));
+          if (c) {
+            const avail = Math.max(0, Number(c.pointsAvailable) || 0);
+            if (!avail) { showToast("Sin puntos disponibles"); return; }
+            document.getElementById("redeemClientId").value = c.id;
+            document.getElementById("redeemModalClientInfo").textContent = `${c.name} • ${avail} pts (${formatCRC(avail * COLONES_PER_POINT)})`;
+            document.getElementById("redeemAmountInput").max = avail;
+            document.getElementById("redeemAmountInput").value = Math.min(10, avail);
+            document.getElementById("redeemReasonInput").value = "";
+            document.getElementById("redeemModal").classList.add("open");
+          }
+          return;
+        }
+
+        const histCliBtn = e.target.closest("[data-toggle-client-hist]");
+        if (histCliBtn) {
+          const cid = histCliBtn.getAttribute("data-toggle-client-hist");
+          expandedClientHistoryId = expandedClientHistoryId === cid ? null : cid;
+          renderClientsSection();
+          return;
+        }
+
+        const editCliBtn = e.target.closest("[data-edit-client]");
+        if (editCliBtn) {
+          const c = db.clients.find(x => x.id === editCliBtn.getAttribute("data-edit-client"));
+          if (c) {
+            document.getElementById("clientFormTitle").textContent = "Editar Cliente";
+            document.getElementById("editClientId").value = c.id;
+            document.getElementById("cliName").value = c.name;
+            document.getElementById("cliPhone").value = c.phone || "";
+            document.getElementById("cliZone").value = c.zone || "";
+            document.getElementById("cliAddress").value = c.address || "";
+            document.getElementById("btnCancelEditClient").style.display = "inline-flex";
+          }
+          return;
+        }
+
+        const delCliBtn = e.target.closest("[data-del-client]");
+        if (delCliBtn) {
+          db.clients = db.clients.filter(x => x.id !== delCliBtn.getAttribute("data-del-client"));
+          saveDatabase(true);
+          renderAll();
+          return;
+        }
+
+        const reprintBtn = e.target.closest("[data-reprint-inv]");
+        if (reprintBtn) { prepareReceiptHtml(db.invoices[Number(reprintBtn.getAttribute("data-reprint-inv"))]); window.print(); return; }
+        const waInvBtn = e.target.closest("[data-wa-inv]");
+        if (waInvBtn) { sendInvoiceWhatsApp(db.invoices[Number(waInvBtn.getAttribute("data-wa-inv"))]); return; }
+        const delInvBtn = e.target.closest("[data-del-inv]");
+        if (delInvBtn) { db.invoices.splice(Number(delInvBtn.getAttribute("data-del-inv")), 1); saveDatabase(true); renderAll(); return; }
+      });
+
+      document.getElementById("posSearch").addEventListener("input", renderPosCatalog);
+      document.getElementById("catAdminSearch").addEventListener("input", renderCatalogAdmin);
+      document.getElementById("histSearch").addEventListener("input", renderHistory);
+      document.getElementById("clientSearchInput").addEventListener("input", renderClientsSection);
+
+      document.getElementById("btnToggleQuickEdit").addEventListener("click", function () {
+        quickEditMode = !quickEditMode;
+        this.classList.toggle("btn-active-edit", quickEditMode);
+        this.textContent = quickEditMode ? "✓ Listo Edición" : "✏️ Editar Catálogo";
+        renderPosCatalog();
+      });
+
+      function openNewProductModal() {
+        document.getElementById("prodModalTitle").textContent = "Nuevo Producto";
+        document.getElementById("editProdId").value = "";
+        document.getElementById("prodFormName").value = "";
+        document.getElementById("prodFormCat").value = "Frutas";
+        document.getElementById("prodFormUnit").value = "kg";
+        document.getElementById("prodFormPrice").value = "";
+        document.getElementById("productModal").classList.add("open");
+      }
+      document.getElementById("btnQuickNewProd").addEventListener("click", openNewProductModal);
+      document.getElementById("btnAdminNewProd").addEventListener("click", openNewProductModal);
+      document.getElementById("btnCloseProdModal").addEventListener("click", () => document.getElementById("productModal").classList.remove("open"));
+
+      document.getElementById("btnSaveProdModal").addEventListener("click", () => {
+        const id = document.getElementById("editProdId").value;
+        const name = (document.getElementById("prodFormName").value || "").trim();
+        const category = document.getElementById("prodFormCat").value;
+        const unit = document.getElementById("prodFormUnit").value;
+        const price = Number(document.getElementById("prodFormPrice").value);
+        if (!name || !price || price <= 0) { showToast("Completa nombre y precio válido"); return; }
+        if (id) {
+          const ex = db.products.find(p => p.id === id);
+          if (ex) { ex.name = name; ex.category = category; ex.unit = unit; ex.price = price; }
+        } else {
+          db.products.push({ id: "p_" + Date.now(), name, category, unit, price });
+        }
+        saveDatabase(true);
+        document.getElementById("productModal").classList.remove("open");
+        renderAll();
+        showToast("Catálogo guardado");
+      });
+
+      document.getElementById("btnResetCatalog").addEventListener("click", () => {
+        db.products = sortProductsAZ(DEFAULT_PRODUCTS);
+        saveDatabase(true);
+        renderAll();
+        showToast("Catálogo base restaurado");
+      });
+
+      document.getElementById("qtyModalInput").addEventListener("input", updateQtyModalSubtotal);
+      document.getElementById("qtyModalInput").addEventListener("keydown", e => { if (e.key === "Enter") confirmQtyModal(); });
+      document.getElementById("btnConfirmQtyModal").addEventListener("click", confirmQtyModal);
+      document.getElementById("btnCloseQtyModal").addEventListener("click", () => document.getElementById("qtyModal").classList.remove("open"));
+
+      document.getElementById("btnOpenManualItem").addEventListener("click", () => document.getElementById("manualItemModal").classList.add("open"));
+      document.getElementById("btnCloseManualModal").addEventListener("click", () => document.getElementById("manualItemModal").classList.remove("open"));
+      document.getElementById("btnSaveManualModal").addEventListener("click", () => {
+        const name = (document.getElementById("manName").value || "").trim();
+        const qty = Number(document.getElementById("manQty").value);
+        const price = Number(document.getElementById("manPrice").value);
+        if (!name || !qty || !price) { showToast("Completa los datos del ítem"); return; }
+        cart.push({ id: "man_" + Date.now(), name, unit: "ud", price, qty, subtotal: Math.round(qty * price) });
+        document.getElementById("manualItemModal").classList.remove("open");
+        renderCart();
+      });
+
+      document.getElementById("invClientName").addEventListener("input", updatePosLoyaltyBanner);
+      document.getElementById("invClientPhone").addEventListener("input", updatePosLoyaltyBanner);
+      document.getElementById("posRedeemPointsInput").addEventListener("input", recalculateTotals);
+      document.getElementById("btnApplyMaxPoints").addEventListener("click", () => {
+        const client = findMatchingClient(document.getElementById("invClientName").value, document.getElementById("invClientPhone").value);
+        if (!client) return;
+        const avail = Math.max(0, Number(client.pointsAvailable) || 0);
+        const sub = cart.reduce((a, b) => a + b.subtotal, 0) + (Math.max(0, Number(document.getElementById("invDeliveryFee").value) || 0));
+        document.getElementById("posRedeemPointsInput").value = Math.min(avail, Math.ceil(sub / COLONES_PER_POINT));
+        recalculateTotals();
+      });
+
+      ["invDeliveryFee", "invDiscountFee", "invCashGiven", "invPayMethod"].forEach(id => {
+        document.getElementById(id).addEventListener("input", recalculateTotals);
+        document.getElementById(id).addEventListener("change", recalculateTotals);
+      });
+
+      document.getElementById("btnCompleteSale").addEventListener("click", completeSale);
+      document.getElementById("btnPrintTicket").addEventListener("click", () => {
+        if (!cart.length && db.invoices.length) { prepareReceiptHtml(db.invoices[0]); window.print(); return; }
+        if (!cart.length) { showToast("Sin productos para imprimir"); return; }
+        prepareReceiptHtml(buildCurrentInvoiceObject());
+        window.print();
+      });
+      document.getElementById("btnSendWhatsApp").addEventListener("click", () => {
+        if (!cart.length && db.invoices.length) { sendInvoiceWhatsApp(db.invoices[0]); return; }
+        if (!cart.length) { showToast("Agrega productos para enviar"); return; }
+        sendInvoiceWhatsApp(buildCurrentInvoiceObject());
+      });
+      document.getElementById("btnClearCart").addEventListener("click", () => { cart = []; renderCart(); });
+
+      document.getElementById("btnSaveClient").addEventListener("click", () => {
+        const id = document.getElementById("editClientId").value;
+        const name = (document.getElementById("cliName").value || "").trim();
+        if (!name) { showToast("Ingresa el nombre del cliente"); return; }
+        if (id) {
+          const c = db.clients.find(x => x.id === id);
+          if (c) {
+            c.name = name;
+            c.phone = document.getElementById("cliPhone").value.trim();
+            c.zone = document.getElementById("cliZone").value.trim();
+            c.address = document.getElementById("cliAddress").value.trim();
+          }
+        } else {
+          db.clients.push({
+            id: "c_" + Date.now(), name,
+            phone: document.getElementById("cliPhone").value.trim(),
+            zone: document.getElementById("cliZone").value.trim(),
+            address: document.getElementById("cliAddress").value.trim(),
+            pointsAvailable: 0, pointsEarnedTotal: 0, pointsRedeemedTotal: 0, totalSpent: 0, history: []
+          });
+        }
+        document.getElementById("editClientId").value = "";
+        document.getElementById("cliName").value = "";
+        document.getElementById("cliPhone").value = "";
+        document.getElementById("cliZone").value = "";
+        document.getElementById("cliAddress").value = "";
+        document.getElementById("btnCancelEditClient").style.display = "none";
+        saveDatabase(true);
+        renderAll();
+        showToast("Cliente guardado");
+      });
+
+      document.getElementById("btnCancelEditClient").addEventListener("click", () => {
+        document.getElementById("editClientId").value = "";
+        document.getElementById("cliName").value = "";
+        document.getElementById("cliPhone").value = "";
+        document.getElementById("cliZone").value = "";
+        document.getElementById("cliAddress").value = "";
+        document.getElementById("btnCancelEditClient").style.display = "none";
+      });
+
+      document.getElementById("btnCloseRedeemModal").addEventListener("click", () => document.getElementById("redeemModal").classList.remove("open"));
+      document.getElementById("btnConfirmRedeemModal").addEventListener("click", () => {
+        const c = db.clients.find(x => x.id === document.getElementById("redeemClientId").value);
+        if (!c) return;
+        const pts = Math.floor(Number(document.getElementById("redeemAmountInput").value) || 0);
+        const avail = Math.max(0, Number(c.pointsAvailable) || 0);
+        if (pts <= 0 || pts > avail) { showToast("Cantidad de puntos inválida"); return; }
+        c.pointsAvailable = avail - pts;
+        c.pointsRedeemedTotal = (Number(c.pointsRedeemedTotal) || 0) + pts;
+        c.history.push({
+          type: "redeem",
+          date: new Date().toLocaleString("es-CR", { dateStyle: "short", timeStyle: "short" }),
+          pointsUsed: pts,
+          summary: (document.getElementById("redeemReasonInput").value || "").trim() || "Canje promocional"
+        });
+        saveDatabase(true);
+        document.getElementById("redeemModal").classList.remove("open");
+        renderAll();
+        showToast(`Canjeados ${pts} puntos`);
+      });
+
+      document.getElementById("btnExportCSV").addEventListener("click", () => {
+        const rows = [["Factura", "Fecha", "Cliente", "Metodo", "Puntos", "Total"]];
+        db.invoices.forEach(i => rows.push([i.number, `"${i.date}"`, `"${i.clientName}"`, i.payMethod, i.pointsEarned || 0, i.total]));
+        const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "ventas_xmj_fruteria.csv";
+        a.click();
+      });
+
+      document.getElementById("btnOpenCloud").addEventListener("click", () => {
+        document.getElementById("gasUrlInput").value = getGasUrl();
+        document.getElementById("cloudModal").classList.add("open");
+      });
+      document.getElementById("btnCloseCloudModal").addEventListener("click", () => document.getElementById("cloudModal").classList.remove("open"));
+      document.getElementById("btnDownloadEmbeddedHTML").addEventListener("click", downloadEmbeddedHtml);
+      document.getElementById("btnSaveGasUrl").addEventListener("click", () => {
+        safeSet(GAS_URL_KEY, (document.getElementById("gasUrlInput").value || "").trim());
+        updateCloudBadge();
+        pushToCloudIfConfigured();
+        showToast("Configuración de nube actualizada");
+      });
+      document.getElementById("btnCopyGasCode").addEventListener("click", () => {
+        const box = document.getElementById("gasCodeBox");
+        box.select();
+        try { navigator.clipboard.writeText(box.value); } catch (e) {}
+        showToast("Código copiado");
+      });
+      document.getElementById("btnSyncNow").addEventListener("click", () => {
+        pushToCloudIfConfigured();
+        pullFromCloudIfConfigured();
+        showToast("Sincronización ejecutada");
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+        }
+      });
+
+      loadDatabase();
+      renderAll();
+      pullFromCloudIfConfigured();
+    })();
+  </script>
+</body>
+</html>
